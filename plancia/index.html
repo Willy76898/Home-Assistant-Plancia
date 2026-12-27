@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crea la tua plancia</title>
+<style>
+:root { color-scheme: light dark; --bg: #f2f4f8; --su: #fff; --tx: #16202e; --t2: #55637a; --bo: #d8dee8; --ac: #1769d2; --ok: #0a8f20; --no: #c22f30; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d1420; --su: #162032; --tx: #eef3fa; --t2: #a6b4c8; --bo: #2a3850; --ac: #5aa7ff; --ok: #3ddc5c; --no: #ff6b66; } }
+* { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--tx); font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+header { background: linear-gradient(90deg, #07101ce6, #07101c55), url(foto/energia_notte_batt.jpg) center 62% / cover; color: #fff; padding: 42px 20px 36px; } header div { max-width: 940px; margin: auto; } h1 { margin: 0 0 4px; font-size: clamp(26px, 5vw, 38px); line-height: 1.15; } header p { margin: 0; font-size: 17px; }
+main { max-width: 940px; margin: 0 auto; padding: 20px 16px 60px; } section, details.box { background: var(--su); border: 1px solid var(--bo); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; } h2 { font-size: 20px; margin: 0 0 6px; } p { margin: 6px 0; } .t2 { color: var(--t2); font-size: 14.5px; }
+button, .bt { font: inherit; font-weight: 600; border: 1px solid var(--bo); background: var(--su); color: var(--tx); border-radius: 12px; padding: 10px 16px; cursor: pointer; display: inline-block; text-decoration: none; } button:hover, .bt:hover { border-color: var(--ac); } button.pri, .bt.pri { background: #1769d2; border-color: #1769d2; color: #fff; font-size: 18px; padding: 14px 26px; } button:disabled { opacity: .5; cursor: default; } :focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
+summary { font-weight: 650; cursor: pointer; font-size: 17px; } .riga { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+select, input[type=text], textarea { font: inherit; color: var(--tx); background: var(--bg); border: 1px solid var(--bo); border-radius: 10px; padding: 8px 10px; max-width: 100%; min-width: 0; } textarea { width: 100%; min-height: 150px; font: 13px/1.45 ui-monospace, Consolas, monospace; }
+.num { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin: 14px 0; } .num div { background: var(--bg); border-radius: 12px; padding: 10px 12px; } .num b { display: block; font-size: 26px; line-height: 1.15; } .num span { font-size: 13.5px; color: var(--t2); }
+.stanze { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 12px; } .st { border: 1px solid var(--bo); border-radius: 14px; overflow: hidden; } .st.no { opacity: .55; } .st .im { height: 96px; background: center / cover; } .st .co { padding: 10px 12px; display: grid; gap: 8px; } .st label { display: flex; gap: 8px; align-items: center; font-weight: 650; } .st select { width: 100%; font-size: 14px; } .st summary { font-size: 14.5px; }
+.en { display: grid; gap: 6px; margin-top: 8px; } .en > div { display: grid; gap: 4px; border-top: 1px solid var(--bo); padding-top: 6px; font-size: 14px; } .en code { font-size: 12px; color: var(--t2); overflow-wrap: anywhere; }
+.ru { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; margin-top: 12px; } .ru label { display: grid; gap: 3px; font-weight: 600; font-size: 15px; } .ru small { font-weight: 400; color: var(--t2); min-height: 1.2em; } .ru select { width: 100%; }
+.av { border-left: 4px solid var(--no); padding: 8px 14px; background: var(--bg); border-radius: 8px; margin: 10px 0; } .av.ok { border-color: var(--ok); } .hid { display: none !important; } input[type=checkbox] { width: 19px; height: 19px; accent-color: #1769d2; } ol { padding-left: 22px; margin: 8px 0; } li { margin: 5px 0; } code.bl { display: block; background: var(--bg); padding: 10px 12px; border-radius: 10px; overflow-wrap: anywhere; font-size: 13.5px; }
+</style>
+</head>
+<body>
+<header><div><h1>Crea la tua plancia</h1><p>Leggo i dispositivi della tua casa e preparo tutto io. Tu controlli e premi un pulsante.</p></div></header>
+<main>
+  <section id="stato" aria-live="polite"><h2>Un momento…</h2><p>Mi collego a Home Assistant.</p></section>
+  <div id="lavoro" class="hid">
+    <section>
+      <h2>Ecco cosa ho trovato</h2><div class="num" id="numeri"></div><div id="avvisi"></div>
+      <div class="riga"><button class="pri" id="crea">Crea la plancia</button><span class="t2" id="nota"></span></div><div id="esito" aria-live="polite"></div>
+    </section>
+    <details class="box" id="boxStanze"><summary>Stanze: controlla o cambia</summary><p class="t2">Togli la spunta alle stanze che non vuoi, cambia la foto, sposta un dispositivo in un'altra stanza.</p><div class="stanze" id="stanze"></div>
+      <div class="riga"><input type="text" id="nuova" placeholder="Nome di una nuova stanza" aria-label="Nome di una nuova stanza"><button id="aggiungi">Aggiungi stanza</button></div>
+      <details style="margin-top:14px" id="boxFuori"><summary id="tFuori"></summary><div class="en" id="fuori"></div></details></details>
+    <details class="box" id="boxRuoli"><summary>Energia, meteo, antifurto e auto</summary><p class="t2">Ho scelto i sensori dal loro nome: controlla che siano quelli giusti. Quello che non hai lascialo vuoto e non comparirà.</p><div class="ru" id="ruoli"></div>
+      <div class="riga"><label><input type="checkbox" id="inverti_rete"> Il sensore della rete è negativo quando prelevo</label></div><div class="riga"><label><input type="checkbox" id="inverti_batt"> Il sensore dell'accumulo è negativo quando si carica</label></div></details>
+    <details class="box"><summary>Scenari da mettere nella Home</summary><p class="t2">Scene e script da avviare con un tocco. Prima di partire chiedono sempre conferma.</p><div class="en" id="scene"></div></details>
+    <details class="box"><summary>Nome della plancia e file entita.txt</summary>
+      <div class="riga"><label>Nome nel menu: <input type="text" id="titolo" maxlength="30"></label></div>
+      <p class="t2">Puoi salvare le tue scelte in un file di testo, correggerlo con il Blocco note e ricaricarlo qui.</p>
+      <div class="riga"><button id="scarica">Scarica entita.txt</button><button id="carica2">Carica entita.txt</button><button id="scaricaPlancia">Scarica il codice della plancia</button></div></details>
+  </div>
+  <details class="box" id="manuale"><summary>Non riesci a collegarti? Fai con il file di testo</summary>
+    <ol><li>In Home Assistant apri <b>Impostazioni &gt; Strumenti per sviluppatori &gt; Modello</b>, cancella quello che c'è e incolla questo testo:</li></ol>
+    <textarea id="modello" readonly aria-label="Modello da copiare"></textarea><div class="riga"><button id="copiaModello">Copia il testo</button></div>
+    <ol start="2"><li>Copia il risultato che compare a destra e incollalo qui sotto, oppure carica un file <code>entita.txt</code>.</li></ol>
+    <textarea id="incolla" placeholder="light.lampada | Lampada | | | Soggiorno" aria-label="Elenco delle entità"></textarea>
+    <div class="riga"><button id="usa">Usa questo elenco</button><button id="carica">Carica un file</button></div></details>
+  <input type="file" id="file" accept=".txt,text/plain" class="hid">
+  <p class="t2">Questa pagina parla solo con il tuo Home Assistant: nessun dato esce da casa tua. Le plance che hai già non vengono toccate.</p>
+</main>
+<script>
+// Home Assistant fa conservare i file al browser per settimane: cosi' si caricano sempre quelli nuovi.
+(() => { const v = '?v=' + Date.now(), m = {}; for (const n of ['collegamento', 'riconosci', 'schede', 'viste']) m['./js/' + n + '.js'] = './js/' + n + '.js' + v;
+  const i = document.createElement('script'); i.type = 'importmap'; i.textContent = JSON.stringify({ imports: m }); document.head.append(i);
+  const a = document.createElement('script'); a.type = 'module'; a.src = './js/app.js' + v; document.head.append(a); })();
+</script>
+<noscript>Serve JavaScript attivo nel browser.</noscript>
+</body>
+</html>
