@@ -203,4 +203,8 @@ Ripeti il passo 1, poi apri la pagina del passo 3 aggiungendo `?nuovo` in fondo 
 
 Niente programmi da compilare: è una pagina web con quattro moduli JavaScript in [plancia/js](plancia/js). La plancia usa le schede normali di Home Assistant più [button-card](https://github.com/custom-cards/button-card), già inclusa. Se hai già button-card da HACS viene usata la tua.
 
-Provata con l'interfaccia di Home Assistant 2026.12. Crediti in [LICENZE.md](LICENZE.md).
+Provata con l'interfaccia di Home Assistant 2026.12.
+
+## Licenza
+
+[MIT](LICENSE): puoi usarla, modificarla e condividerla liberamente, lasciando il nome dell'autore. Crediti in [LICENZE.md](LICENZE.md).
