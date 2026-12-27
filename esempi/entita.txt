@@ -1,0 +1,65 @@
+# Esempio di file entita.txt per una casa inventata
+# Una riga per ogni entità:  entità | nome | tipo o classe | unità
+# Le righe che iniziano con # non contano. Nome, tipo e unità si possono anche lasciare vuoti.
+
+[Soggiorno]
+foto = stanza_salotto
+light.lampada_soggiorno | Lampada soggiorno
+climate.termostato_soggiorno | Termostato soggiorno
+cover.tapparella_soggiorno | Tapparella soggiorno | shutter
+media_player.tv_soggiorno | TV soggiorno | tv
+sensor.temperatura_soggiorno | Temperatura soggiorno | temperature | °C
+sensor.umidita_soggiorno | Umidità soggiorno | humidity | %
+binary_sensor.finestra_soggiorno | Finestra soggiorno | window
+
+[Cucina]
+foto = cucina
+light.cucina | Luce cucina
+switch.presa_frigorifero | Presa frigorifero
+sensor.lavastoviglie_potenza | Lavastoviglie | power | W
+binary_sensor.fumo_cucina | Fumo cucina | smoke
+
+[Camera]
+foto = luce_camera
+light.camera | Luce camera
+sensor.temperatura_camera | Temperatura camera | temperature | °C
+
+[Giardino]
+foto = luce_giardino
+light.giardino | Luce giardino
+cover.cancello | Cancello | gate
+
+# I ruoli servono alle schede speciali. Cancella le righe che non ti servono.
+[Ruoli]
+meteo = weather.casa
+allarme = alarm_control_panel.casa
+fv = sensor.fotovoltaico_potenza
+casa = sensor.consumo_casa
+rete = sensor.rete_potenza
+batt_soc = sensor.batteria_percentuale
+batt_w = sensor.batteria_potenza
+fv_oggi = sensor.fotovoltaico_oggi
+casa_oggi = sensor.consumo_oggi
+rete_oggi = sensor.prelievo_oggi
+
+# Scene e script da mostrare nella Home
+[Scenari]
+scene.buonanotte
+script.esco_di_casa
+
+# Entità senza stanza: persone, sensori dell'energia, meteo...
+[Altre]
+weather.casa | Casa
+alarm_control_panel.casa | Antifurto
+person.anna | Anna
+person.luca | Luca
+scene.buonanotte | Buonanotte
+script.esco_di_casa | Esco di casa
+sensor.fotovoltaico_potenza | Fotovoltaico | power | W
+sensor.consumo_casa | Consumo casa | power | W
+sensor.rete_potenza | Rete | power | W
+sensor.batteria_percentuale | Batteria | battery | %
+sensor.batteria_potenza | Batteria potenza | power | W
+sensor.fotovoltaico_oggi | Prodotta oggi | energy | kWh
+sensor.consumo_oggi | Consumata oggi | energy | kWh
+sensor.prelievo_oggi | Presa dalla rete oggi | energy | kWh
