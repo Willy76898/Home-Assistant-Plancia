@@ -5,7 +5,9 @@
 **button-card 7.1.1**, in `plancia/librerie/button-card.js`: di Romain Rastel e collaboratori, licenza MIT.
 Il testo della licenza è in `plancia/librerie/button-card-LICENZA.txt`. Progetto originale: https://github.com/custom-cards/button-card
 
-**Immagini**, in `plancia/foto`: create al computer per questo progetto. Non ritraggono case o persone reali e non mostrano marchi.
+**Scheda dell'energia**, in `plancia/librerie/energia-card.js`: fa parte di questo progetto, licenza MIT.
+
+**Immagini**, in `plancia/foto`: in gran parte create al computer; alcune (auto, climatizzatore, pannelli, TV, traliccio, router, lavatrice, lavastoviglie, batterie) sono state fornite dall'autore del progetto e ritoccate per togliere i marchi. Non ritraggono persone. Se riconosci un'immagine tua e vuoi che sia tolta, apri una segnalazione su GitHub.
 
 **Schermate della guida**, in `immagini`: mostrano l'interfaccia di Home Assistant con una casa inventata.
 

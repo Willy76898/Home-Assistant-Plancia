@@ -11,12 +11,15 @@ Non devi scrivere codice: la copi, apri una pagina, premi un pulsante.
 
 ## Cosa fa
 
-- **Home** con ora, meteo, avvisi, energia, antifurto, persone, scenari e una scheda per ogni stanza
-- **Energia** con la scena animata: fotovoltaico, rete, batteria e consumo della casa
+- **Home** con ora, meteo, avvisi, la scheda animata dell'energia, antifurto, persone, scenari e una scheda per ogni stanza
+- **Scheda dell'energia** con quattro pagine: *Riepilogo* con carica della batteria, produzione, consumi e rete, *Panoramica* con il percorso della corrente, *Livelli* della batteria e *Notifiche*. La casetta in alto riporta sempre al Riepilogo
+- Pagina **Energia** con i valori di adesso e di oggi e i grafici delle ultime 24 ore
 - Pagine per **Luci, Clima, Prese, Sicurezza, Musica e TV, Sistema**
 - Una **pagina per ogni stanza**, con i comandi e i grafici
 - Funziona su computer, tablet e telefono
-- **Quello che non hai non compare**: niente fotovoltaico, niente scena dell'energia
+- **Quello che non hai non compare**: senza fotovoltaico niente scheda dell'energia, senza batteria niente pagina Livelli
+
+![Il percorso della corrente](immagini/panoramica.jpg)
 
 | Di notte | Sul telefono |
 |---|---|
@@ -169,6 +172,12 @@ Apri la pagina dallo stesso indirizzo che usi per Home Assistant, nello stesso b
 **I riquadri mostrano "Custom element doesn't exist: button-card"**
 Ricarica con **Ctrl + F5**. Se resta, vai in *Impostazioni > Plance*, tre puntini in alto a destra, *Risorse*, e controlla che ci sia `/local/plancia/librerie/button-card.js?v=7.1.1` come *Modulo JavaScript*.
 
+**Al posto della scheda dell'energia compare "Custom element doesn't exist: plancia-energia-card"**
+Stessa soluzione: la risorsa da controllare è `/local/plancia/librerie/energia-card.js?v=1`.
+
+**I grafici a barre della scheda dell'energia sono vuoti**
+Usano le statistiche di Home Assistant: servono sensori con *state_class* e qualche ora di dati.
+
 **Il fotovoltaico, il consumo o la rete mostrano numeri sbagliati**
 La scelta dei sensori è automatica e può sbagliare. Correggila in *Energia, meteo, antifurto e auto*. Se rete o batteria vanno al contrario, spunta la casella che inverte il segno.
 
@@ -187,7 +196,7 @@ Ripeti il passo 1, poi apri la pagina del passo 3 aggiungendo `?nuovo` in fondo 
 ## Togliere tutto
 
 1. *Impostazioni > Plance*: elimina la plancia creata.
-2. Nella stessa pagina, tre puntini, *Risorse*: elimina `/local/plancia/librerie/button-card.js`, se c'è e se non la usi in altre plance.
+2. Nella stessa pagina, tre puntini, *Risorse*: elimina `/local/plancia/librerie/button-card.js`, se c'è e se non la usi in altre plance, e `/local/plancia/librerie/energia-card.js`.
 3. Cancella la cartella `config/www/plancia`.
 
 ---
@@ -195,13 +204,13 @@ Ripeti il passo 1, poi apri la pagina del passo 3 aggiungendo `?nuovo` in fondo 
 ## Privacy e sicurezza
 
 - La pagina parla **solo con il tuo Home Assistant**: nessun dato esce da casa tua.
-- Prima che tu prema il pulsante legge soltanto. Quando lo premi aggiunge la plancia e, se manca, la risorsa `button-card`.
+- Prima che tu prema il pulsante legge soltanto. Quando lo premi aggiunge la plancia, la risorsa `energia-card` e, se manca, la risorsa `button-card`.
 - Cancelli, serrature e prese delicate, come quella del frigorifero, si comandano **tenendo premuto**, per evitare tocchi per sbaglio. Gli scenari chiedono conferma.
 - Se scarichi il tuo `entita.txt`, contiene i nomi dei tuoi dispositivi: pensaci prima di pubblicarlo.
 
 ## Per i curiosi
 
-Niente programmi da compilare: è una pagina web con quattro moduli JavaScript in [plancia/js](plancia/js). La plancia usa le schede normali di Home Assistant più [button-card](https://github.com/custom-cards/button-card), già inclusa. Se hai già button-card da HACS viene usata la tua.
+Niente programmi da compilare: è una pagina web con quattro moduli JavaScript in [plancia/js](plancia/js). La plancia usa le schede normali di Home Assistant più [button-card](https://github.com/custom-cards/button-card), e una scheda dell'energia scritta per questo progetto, [energia-card.js](plancia/librerie/energia-card.js): sono già incluse. Se hai già button-card da HACS viene usata la tua.
 
 Provata con l'interfaccia di Home Assistant 2026.12.
 
