@@ -47,12 +47,14 @@ export async function leggi(ha) {
   return { utente, stati, aree: aree || [], dispositivi: dispositivi || [], registro: registro || [], prefs, plance: plance || [], risorse };
 }
 
-export const RISORSA = '/local/plancia/librerie/button-card.js?v=7.1.1';
-/** Aggiunge button-card solo se non c'e' gia' (per esempio da HACS). */
+export const RISORSA = '/local/plancia/librerie/button-card.js?v=7.1.1', RISORSA_ENERGIA = '/local/plancia/librerie/energia-card.js?v=1';
+/** Aggiunge la card dell'energia, e button-card solo se non c'e' gia' (per esempio da HACS). */
 export async function risorsa(ha) {
   const l = await ha.chiama({ type: 'lovelace/resources' });
-  if (l.some(r => /button-card(\.min)?\.js/.test(r.url) && !/decluttering|paper/.test(r.url))) return 'presente';
-  await ha.chiama({ type: 'lovelace/resources/create', res_type: 'module', url: RISORSA }); return 'aggiunta';
+  if (!l.some(r => /button-card(\.min)?\.js/.test(r.url) && !/decluttering|paper/.test(r.url))) await ha.chiama({ type: 'lovelace/resources/create', res_type: 'module', url: RISORSA });
+  const mia = l.find(r => r.url.startsWith('/local/plancia/librerie/energia-card.js'));
+  if (!mia) await ha.chiama({ type: 'lovelace/resources/create', res_type: 'module', url: RISORSA_ENERGIA });
+  else if (mia.url !== RISORSA_ENERGIA) await ha.chiama({ type: 'lovelace/resources/update', resource_id: mia.id, res_type: 'module', url: RISORSA_ENERGIA });
 }
 /** Salva la plancia: ne crea una nuova oppure aggiorna solo quella con lo stesso indirizzo. */
 export async function salva(ha, { percorso, titolo, config }) {

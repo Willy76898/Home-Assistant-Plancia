@@ -2,7 +2,7 @@
 // Serve solo button-card. Tutti i nomi arrivano da fuori e vengono sempre "ripuliti" con esc().
 
 export const IMG = '/local/plancia/foto/';
-export const FOTO = { acqua: 1.5, amplificatore: 1.5, antifurto_allarme: 1.5, antifurto_guasto: 1.5, antifurto_inserito: 1.5, antifurto_ok: 1.5, auto: 1.5, batterie: 1.5, camino_off: 1.5, camino_on: 1.5, cancello: 1.5, clima_off: 1.5, clima_on: 1.5, console: 1.5, cucina: 1.5, frigorifero: 1.5, inverter: 1.5, lavastoviglie_off: 1.5, lavastoviglie_on: 1.5, lavatrice_off: 1.5, lavatrice_on: 1.5, luce_bagno: 1, luce_camera: 1, luce_comodino: 1, luce_esterno: 1, luce_giardino: 1, luce_ingresso: 1, luce_orto: 1, luce_salotto: 1, luce_studio: 1, nas: 1.5, pannelli: 1.5, pianta_fiore: 1.5, presa: 1.5, puffer: 1.5, router: 1.5, scena_alba: 1, scena_notte: 1, scena_porta: 1, server: 1.5, stanza_bagno: 1, stanza_caldaia: 1, stanza_cortile: 1, stanza_salotto: 1, stanza_studio: 1, tapis: 1.5, tapparella: 1.5, telecamera: 1.5, termosifone: 1.5, traliccio: 1.5, tv_off: 1.5, tv_on: 1.5 };
+export const FOTO = { acqua: 1.5, amplificatore: 1.5, antifurto_allarme: 1.5, antifurto_guasto: 1.5, antifurto_inserito: 1.5, antifurto_ok: 1.5, auto: 1.5, batterie: 1.5, camino_off: 1.5, camino_on: 1.5, cancello: 1.5, clima_off: 1.041, clima_on: 1.041, console: 1.5, cucina: 1.5, frigorifero: 1.5, inverter: 1.5, lavastoviglie_off: 1.5, lavastoviglie_on: 1.5, lavatrice_off: 1, lavatrice_on: 1, luce_bagno: 1, luce_camera: 1, luce_comodino: 1, luce_esterno: 1, luce_giardino: 1, luce_ingresso: 1, luce_orto: 1, luce_salotto: 1, luce_studio: 1, nas: 1.5, pannelli: 1.033, pianta_fiore: 1.5, presa: 1.5, puffer: 1.5, router: 1.6, scena_alba: 1, scena_notte: 1, scena_porta: 1, server: 1.5, stanza_bagno: 1, stanza_caldaia: 1, stanza_cortile: 1, stanza_salotto: 1, stanza_studio: 1, tapis: 1.5, tapparella: 1.5, telecamera: 1.5, termosifone: 1.5, traliccio: 1.4, tv_off: 1.657, tv_on: 1.657 };
 
 // ------------------------------------------------------------ piccole funzioni che finiscono dentro le card
 const AIUTI = {
@@ -367,7 +367,7 @@ export function azione(nome, icona, colore, testo, tap, col = 6) {
 #i { width: 40px; height: 40px; border-radius: 50%; display: grid !important; place-items: center; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); } .nm { font-size: 14px; font-weight: 600; } .l { font-size: 12px; color: var(--secondary-text-color); }`, { aree: '"i b"', cols: '40px minmax(0,1fr)', col, tap, griglia: { 'column-gap': '12px', 'align-items': 'center' }, fstile: { b: SX }, stile: { '--c': colore } });
 }
 
-// ------------------------------------------------------------ energia: scena con i flussi animati (coordinate su 1504 x 1046)
+// ------------------------------------------------------------ energia: calcoli comuni e card animata
 /** r = ruoli: fv (elenco di 1-3 sensori), casa, rete, rete_ceduta, batt_soc, batt_w, batt_carica, batt_scarica; inverti_rete, inverti_batt. */
 export function espressioni(r) {
   const w = e => `(wat(${q(e)}) ?? 0)`, sr = r.inverti_rete ? '-' : '', sb = r.inverti_batt ? '-' : '';
@@ -376,48 +376,8 @@ export function espressioni(r) {
   const CA = r.batt_carica ? `Math.abs(${w(r.batt_carica)})` : r.batt_w ? `Math.max(0, ${sb}${w(r.batt_w)})` : '0', SC = r.batt_scarica ? `Math.abs(${w(r.batt_scarica)})` : r.batt_w ? `Math.max(0, -(${sb}${w(r.batt_w)}))` : '0';
   return { FV, RI, EX, CA, SC, HO: r.casa ? w(r.casa) : `Math.max(0, ${FV} + ${RI} - ${EX} + ${SC} - ${CA})` };
 }
-export function energia(r, nomi, tap) {
-  const { FV, RI, EX, CA, SC, HO } = espressioni(r), n = r.fv?.length || 0, batt = !!(r.batt_soc || r.batt_w || r.batt_carica || r.batt_scarica), rete = !!(r.rete || r.rete_ceduta);
-  const X = [[], [537], [340, 760], [190, 537, 880]][n], T = [[], [660], [634, 690], [616, 660, 704]][n];
-  const cavi = X.map((x, i) => { const t = T[i], v = t > x ? 1 : -1, y = n === 3 && i === 1 ? 334 : 358; return [`fv${i}`, `M${x} 296 V${y - 22} Q${x} ${y} ${x + 22 * v} ${y} H${t - 22 * v} Q${t} ${y} ${t} 384`]; });
-  if (rete) cavi.push(['gr', 'M282 486 C 372 566, 440 560, 548 552']);
-  cavi.push(['ho', 'M774 552 C 860 540, 900 622, 1016 604']);
-  if (batt) cavi.push(['ba', 'M660 690 V792']);
-  const vel = e => js(`const w = ${e};\nreturn w > 5000 ? '.5s' : w > 2000 ? '.8s' : w > 700 ? '1.3s' : '2.3s';`), vivo = e => js(`return ${e} > 30 ? 1 : 0;`), S = q(r.batt_soc), suf = batt ? '_batt' : '';
-  const at = (l, t) => ({ position: 'absolute', left: l, top: t, transform: 'translate(-50%, -50%)', 'z-index': 3 });
-  const campi = {
-    scene: `<div class="world"><i class="im"></i><i class="im n"></i><i class="orb"></i><i class="stars"></i>${X.map((x, i) => `<i class="cp${i} cop" style="left:${((x - 170) / 15.04).toFixed(2)}%"></i>`).join('')}<i class="win"></i><svg viewBox="0 0 1504 1046" preserveAspectRatio="none">${cavi.map(([k, d]) => `<g class="${k}"><path class="t" d="${d}"/><path class="g" d="${d}"/><path class="c" d="${d}"/><path class="p" d="${d}"/></g>`).join('')}</svg></div><i class="shade"></i>`,
-    ho: js(`return \`<div class="bx" style="--k:#37a6ff"><div class="cp">Consumo casa</div><div class="vl">\${pw(${HO})}</div></div>\`;`),
-    hu: js(`const d = ${FV} - ${HO}, ri = ${RI};\nreturn \`<div class="bx" style="--k:\${ri > 30 ? '#ff9a1f' : '#12d6a4'}"><div class="nmx">\${ri > 30 ? 'Prelievo da rete' : 'Autonomo'}</div><div class="sb">\${d >= 0 ? 'avanzo ' + pw(d) : 'mancano ' + pw(-d)}</div></div>\`;`) };
-  const fst = { ho: at('84.5%', '70%'), hu: at('85%', '27%') };
-  X.forEach((x, i) => { const p = `${(x / 15.04).toFixed(1)}%`, E = q(r.fv[i]); if (n > 1) { campi[`n${i}`] = js(`return \`<div class="nt">\${esc(${q(nomi?.[i] || `Impianto ${i + 1}`)})}</div>\`;`); fst[`n${i}`] = at(p, '4.6%'); campi[`w${i}`] = js(`return \`<div class="bx vs" style="--k:#ffbe1a">\${pw(wat(${E}))}</div>\`;`); fst[`w${i}`] = { ...at(p, '24.8%'), transform: 'translate(-50%, 0)' }; } });
-  if (n) { campi.pv = js(`return \`<div class="bx" style="--k:#ffbe1a"><div class="cp">Fotovoltaico</div><div class="vl">\${pw(${FV})}</div></div>\`;`); fst.pv = at('85%', '12%'); }
-  if (rete) { campi.gr = js(`const i = ${RI}, e = ${EX};\nreturn \`<div class="bx" style="--k:\${e > 30 ? '#12d6a4' : '#ff4d45'}"><div class="cp">\${e > 30 ? 'Immessi in rete' : 'Presi dalla rete'}</div><div class="vl">\${e > 30 ? pw(e) : i < 1 ? 'Zero' : pw(i)}</div></div>\`;`); fst.gr = at('14%', '82%'); }
-  if (batt) { campi.ba = js(`const c = ${CA}, d = ${SC}, s = num(${S});\nreturn \`<div class="bx" style="--k:var(--soc-c)"><div class="cp">\${c > 30 ? '▲ carica ' + pw(c) : d > 30 ? '▼ scarica ' + pw(d) : 'Batteria a riposo'}</div>\${s == null ? '' : \`<div class="vl">\${it(s)}%</div><div class="bar"><i></i></div>\`}</div>\`;`); fst.ba = at('69.5%', '87%'); }
-  const notte = "states['sun.sun']?.state === 'below_horizon'";
-  const css = `
-#scene, .world, .im, .world svg, .shade { position: absolute !important; inset: 0; width: 100%; height: 100%; } #scene { overflow: hidden !important; border-radius: inherit; }
-.im { background: ${url('energia_giorno' + suf)} center / 100% 100%; } .im.n { background-image: ${url('energia_notte' + suf)}; opacity: var(--nt); transition: opacity 3s; }
-.shade { background: linear-gradient(180deg, #06101f4d, transparent 30%, transparent 66%, #06101f66); }
-.cop { position: absolute; top: 7.4%; width: 22.6%; aspect-ratio: 1.8; background: url('${IMG}coppia_pannelli.webp') center / 100% 100%; filter: brightness(calc(1 - .35 * var(--nt))) drop-shadow(0 4px 6px #0004); }
-.cop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, #fff6c8dd 50%, transparent 58%) no-repeat 0 0 / 60% 100%; -webkit-mask: url('${IMG}coppia_pannelli.webp') center / 100% 100%; mask: url('${IMG}coppia_pannelli.webp') center / 100% 100%; animation: glint 4.2s ease-in-out infinite; }
-${X.map((_, i) => `.cp${i}::after { opacity: var(--f${i}); animation-delay: -${i * .5}s; } .fv${i} { --k: #ffbe1a; --o: var(--f${i}); } .fv${i} .p { animation-duration: var(--v${i}); }`).join('\n')}
-.orb { position: absolute; left: 26.4%; top: 45.4%; width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(circle, var(--orb), transparent 66%); animation: breath 5s ease-in-out infinite; }
-.win { position: absolute; left: 62%; top: 44%; width: 38%; height: 36%; mix-blend-mode: screen; background: radial-gradient(closest-side, #ffb84d80, transparent); opacity: var(--nt); animation: soft 5s ease-in-out infinite; }
-.stars { position: absolute; left: 0; top: 0; opacity: var(--nt); } .stars::after { content: ''; position: absolute; width: 2px; height: 2px; border-radius: 50%; animation: soft 2.8s ease-in-out infinite; box-shadow: 70cqw 7cqw #fff, 76cqw 21cqw #cfe0ff, 93cqw 24cqw #fff, 62cqw 25cqw #fff, 31cqw 24cqw #cfe0ff, 6cqw 26cqw #fff; }
-.t, .g, .c, .p { fill: none; stroke-linecap: round; } .t { stroke: #0a1420; stroke-opacity: .72; stroke-width: 15; } .g { stroke: var(--k); stroke-opacity: .34; stroke-width: 27; animation: glow 2.4s ease-in-out infinite; }
-.c { stroke: var(--k); stroke-width: 8; } .p { stroke: #fff; stroke-width: 9; stroke-dasharray: 1 47; animation: run 1.3s linear infinite; } .g, .c, .p { opacity: var(--o); transition: opacity .8s; }
-.gr { --k: var(--gr-c); --o: var(--gr-on); } .ho { --k: #37a6ff; --o: var(--ho-on); } .ba { --k: var(--ba-c); --o: var(--ba-on); }
-.gr .p { animation-duration: var(--gr-s); animation-direction: var(--gr-d); } .ho .p { animation-duration: var(--ho-s); } .ba .p { animation-duration: var(--ba-s); animation-direction: var(--ba-d); }
-.bx { display: inline-block; padding: clamp(3px, .8cqw, 9px) clamp(6px, 1.3cqw, 15px); border-radius: clamp(8px, 1.6cqw, 16px); color: #fff; text-align: center; white-space: nowrap; line-height: 1.2; background: #07121ee0; border: 1px solid #b7dbf647; border-top: 2px solid var(--k); box-shadow: 0 4px 16px #00000059; }
-.cp { font-size: clamp(9.5px, 1.6cqw, 15px); color: #d5e2ef; } .vl { font-size: clamp(14px, 3.1cqw, 29px); font-weight: 700; } .sb { font-size: clamp(9.5px, 1.5cqw, 14px); color: #e6eef7; } .nmx { font-size: clamp(10px, 1.7cqw, 16px); font-weight: 650; }
-.bar { height: clamp(4px, .7cqw, 7px); margin-top: 4px; border-radius: 9px; background: #ffffff2e; overflow: hidden; } .bar i { display: block; height: 100%; width: var(--soc); background: var(--soc-c); transition: width 1.5s; }
-.nt { font-size: clamp(11.5px, 1.8cqw, 18px); font-weight: 700; line-height: 1; color: #fff; white-space: nowrap; text-shadow: 0 0 4px #06101f, 0 1px 3px #06101f, 0 0 9px #06101f; } .bx.vs { padding: clamp(1px, .4cqw, 5px) clamp(5px, 1.1cqw, 13px); border-radius: 99px; font-size: clamp(9.5px, 1.5cqw, 14px); font-weight: 600; }
-@container (max-width: 560px) { .t { stroke-width: 24; } .g { stroke-width: 42; stroke-opacity: .5; } .c { stroke-width: 14; } .p { stroke-width: 17; } }
-@keyframes run { to { stroke-dashoffset: -48; } } @keyframes glow { 50% { stroke-opacity: .6; } } @keyframes glint { 0%, 35% { background-position: -160% 0; } 100% { background-position: 260% 0; } } @keyframes breath { 50% { transform: scale(1.18); } } @keyframes soft { 50% { opacity: .35; } }`;
-  const stile = { 'aspect-ratio': '1504 / 1046', padding: '0', border: 'none', background: '#12233c', '--nt': uno(`${notte} ? 1 : 0`), '--orb': uno(`${notte} ? '#cfe0ff66' : '#ffd97ab3'`), '--ho-on': vivo(HO), '--ho-s': vel(HO) };
-  X.forEach((_, i) => { const w = `(wat(${q(r.fv[i])}) ?? 0)`; stile[`--f${i}`] = vivo(w); stile[`--v${i}`] = vel(w); });
-  if (rete) Object.assign(stile, { '--gr-on': vivo(`Math.max(${RI}, ${EX})`), '--gr-s': vel(`Math.max(${RI}, ${EX})`), '--gr-c': js(`return ${EX} > 30 ? '#12d6a4' : '#ff4d45';`), '--gr-d': js(`return ${EX} > 30 ? 'reverse' : 'normal';`) });
-  if (batt) Object.assign(stile, { '--ba-on': vivo(`Math.max(${CA}, ${SC})`), '--ba-s': vel(`Math.max(${CA}, ${SC})`), '--ba-d': js(`return ${CA} >= ${SC} ? 'normal' : 'reverse';`), '--ba-c': js(`return ${CA} >= ${SC} ? '#12d6a4' : '#ff9a1f';`), '--soc': uno(`Math.max(4, Math.min(100, num(${S}) ?? 0)) + '%'`), '--soc-c': js(`const s = num(${S});\nreturn s == null ? '#8b95a1' : s < 20 ? '#ff4d45' : s < 40 ? '#ff9a1f' : '#12d6a4';`) });
-  return card(campi, css, { entity: r.fv?.[0] || r.casa || r.rete, col: 'full', tap: tap || INFO, hold: INFO, fstile: fst, stile });
-}
+/** La card dell'energia (librerie/energia-card.js): riceve i ruoli scelti e l'elenco degli apparecchi misurati. */
+export const energia = (r, nomi, consumi) => ({
+  type: 'custom:plancia-energia-card', fv: r.fv.map((id, i) => ({ id, nome: nomi[i] || (r.fv.length > 1 ? `Impianto ${i + 1}` : 'Fotovoltaico') })),
+  ...Object.fromEntries(['casa', 'rete', 'rete_ceduta', 'batt_soc', 'batt_w', 'batt_carica', 'batt_scarica', 'fv_oggi', 'casa_oggi', 'rete_oggi', 'inverti_rete', 'inverti_batt'].filter(k => r[k]).map(k => [k, r[k]])),
+  ...(consumi.length ? { consumi } : {}), grid_options: { columns: 'full' } });

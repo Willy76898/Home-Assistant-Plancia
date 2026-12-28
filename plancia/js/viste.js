@@ -24,13 +24,14 @@ export function costruisci(m, percorso = 'plancia-casa') {
     r.casa_oggi && r.rete_oggi && S.dato({ nome: 'Autosufficienza oggi', foto: 'batterie', colore: '#2fd04a', entity: r.rete_oggi, prima: `const c = kwh(${S.q(r.casa_oggi)}), g = kwh(${S.q(r.rete_oggi)}), a = c && g != null ? Math.max(0, Math.min(100, 100 * (1 - g / c))) : null;`, valore: "it(a) + '%'", perc: 'a', col: 6 }),
     r.rete_oggi && S.dato({ nome: 'Presi dalla rete oggi', foto: 'traliccio', colore: '#ff4d45', entity: r.rete_oggi, valore: `it(kwh(${S.q(r.rete_oggi)}), 1) + ' kWh'`, col: 6 }),
   ].filter(Boolean);
-  const semplici = scena ? [] : [
+  const valori = [
     fv.length && S.dato({ nome: 'Fotovoltaico', foto: 'pannelli', colore: '#ffbe1a', entity: fv[0], valore: `pw(${X.FV})` }),
     r.casa && S.dato({ nome: 'Consumo casa', foto: 'inverter', colore: '#37a6ff', entity: r.casa, valore: `pw(${X.HO})` }),
     r.rete && S.dato({ nome: 'Rete elettrica', foto: 'traliccio', colore: '#ff4d45', entity: r.rete, valore: `pw(${X.RI} - ${X.EX})` }),
     r.batt_soc && S.dato({ nome: 'Accumulo', foto: 'batterie', colore: '#12d6a4', entity: r.batt_soc, valore: `it(num(${S.q(r.batt_soc)})) + '%'`, perc: `num(${S.q(r.batt_soc)})` }),
   ].filter(Boolean);
-  const energiaCard = scena ? S.energia(en, nomiFv, vai('energia')) : null;
+  const semplici = scena ? [] : valori;   // la card animata sta solo nella Home: nella pagina Energia gli stessi dati sono riquadri
+  const coppie = l => l.map((c, i) => ({ ...c, grid_options: { ...c.grid_options, columns: l.length % 2 && i === l.length - 1 ? 12 : 6 } }));
 
   // ---------------------------------------------------------- stanze
   const stanze = m.stanze.filter(s => s.attiva).map(s => {
@@ -59,11 +60,13 @@ export function costruisci(m, percorso = 'plancia-casa') {
   const elettro = potenze.map(e => { const a = APP.find(([re]) => re.test(e.testo)); return a && S.elettro({ ...e, nome: e.breve }, a[1], 'luce', a[2], a[3]); }).filter(Boolean);
   const altrePot = potenze.filter(e => !APP.some(([re]) => re.test(e.testo)));
 
+  const energiaCard = scena ? S.energia(en, nomiFv, potenze.map(e => ({ nome: (e.scelto || e.nome).replace(/\s+(potenza|power)$/i, ''), id: e.id })).slice(0, 40)) : null;
+
   // ========================================================== PAGINE
   const viste = [];
   viste.push(pagina(m.titolo || 'Casa', 'home', 'mdi:home', [
     sez([testata, semaforo], 3),
-    haEnergia ? sez([S.titolo('Energia', 'mdi:flash', vai('energia')), energiaCard, ...semplici, ...kpi], scena ? 2 : 1) : null,
+    haEnergia ? sez([S.titolo('Energia', 'mdi:flash', vai('energia')), energiaCard, ...semplici, ...(scena ? [] : kpi)], scena ? 2 : 1) : null,
     sez([(r.allarme || vPers.length) && S.titolo(r.allarme && vPers.length ? 'Sicurezza e persone' : r.allarme ? 'Sicurezza' : 'Persone', 'mdi:shield-home', r.allarme ? vai('sicurezza') : null), r.allarme && S.antifurto(r.allarme, vai('sicurezza')), ...vPers,
       ...(scene.length ? [S.titolo('Scenari', 'mdi:palette'), ...scene] : []), ...(auto ? [S.titolo('Auto', 'mdi:car-electric'), auto] : [])]),
     stanze.length ? sez([S.titolo('Stanze', 'mdi:floor-plan')], 3) : null,
@@ -89,9 +92,10 @@ export function costruisci(m, percorso = 'plancia-casa') {
   if (haEnergia || m.prefs) {
     const curve = [...fv, r.casa, r.rete, r.batt_w].filter(Boolean).map(entity => ({ entity, name: { [r.casa]: 'Casa', [r.rete]: 'Rete', [r.batt_w]: 'Accumulo' }[entity] || (fv.length > 1 ? `Fotovoltaico ${fv.indexOf(entity) + 1}` : 'Fotovoltaico') }));
     viste.push(pagina('Energia', 'energia', 'mdi:flash', [
-      sez([S.titolo('Adesso', 'mdi:flash'), scena && S.energia(en, nomiFv), ...semplici, ...kpi], scena ? 2 : 1),
-      sez([S.titolo('Ultime 24 ore', 'mdi:chart-line'), curve.length && storia('Potenza', curve), r.batt_soc && storia('Carica accumulo', [{ entity: r.batt_soc, name: 'Carica' }])]),
-      m.prefs ? sez([S.titolo('Per periodo', 'mdi:calendar-range'), { type: 'energy-date-selection', grid_options: { columns: 'full' } }, { type: 'energy-distribution', grid_options: { columns: 12 } }, { type: 'energy-usage-graph', grid_options: { columns: 12 } }, { type: 'energy-devices-graph', grid_options: { columns: 12 } }], 3) : null]));
+      valori.length ? sez([S.titolo('Adesso', 'mdi:flash'), ...coppie(valori)]) : null,
+      kpi.length ? sez([S.titolo('Oggi', 'mdi:calendar-today'), ...coppie(kpi)]) : null,
+      sez([S.titolo('Ultime 24 ore', 'mdi:chart-line'), curve.length && storia('Potenza', curve, 'full'), r.batt_soc && storia('Carica accumulo', [{ entity: r.batt_soc, name: 'Carica' }], 'full')], 2),
+      m.prefs ? sez([S.titolo('Per periodo', 'mdi:calendar-range'), { type: 'energy-date-selection', grid_options: { columns: 'full' } }, { type: 'energy-distribution', grid_options: { columns: 12 } }, { type: 'energy-usage-graph', grid_options: { columns: 12 } }, { type: 'energy-devices-graph', grid_options: { columns: 'full' } }], 2) : null], { max_columns: 2 }));
   }
   if (prese.length || potenze.length) viste.push(pagina('Prese', 'prese', 'mdi:power-plug', [
     elettro.length ? sez([S.titolo('Elettrodomestici', 'mdi:washing-machine'), ...elettro]) : null,

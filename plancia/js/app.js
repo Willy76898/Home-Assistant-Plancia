@@ -1,5 +1,5 @@
 // La pagina di installazione: collega, mostra cosa ha trovato, crea la plancia.
-import { accesso, vaiAllAccesso, chiudi, apri, leggi, risorsa, salva, RISORSA } from './collegamento.js';
+import { accesso, vaiAllAccesso, chiudi, apri, leggi, risorsa, salva, RISORSA, RISORSA_ENERGIA } from './collegamento.js';
 import { normalizza, riconosci, rifinisci, RUOLI, FOTO_STANZE, datiStanza, scriviTxt, leggiTxt, applicaTxt } from './riconosci.js';
 import { costruisci } from './viste.js';
 
@@ -63,13 +63,13 @@ async function crea() {
     const vecchia = await salva(ha, { percorso: PERCORSO, titolo: mod.titolo, config: c }); esiste = true; aggiorna();
     const a = avviso(es, [el('b', { textContent: 'Fatto! La plancia è pronta. ' }), el('span', { textContent: `La trovi nel menu a sinistra con il nome "${mod.titolo}".` })], true);
     a.append(el('div', { className: 'riga' }, el('a', { className: 'bt pri', href: `/${PERCORSO}/home`, target: '_top', textContent: 'Apri la plancia' }), vecchia ? bottone('Scarica la versione di prima', () => scaricaFile('plancia_precedente.json', JSON.stringify(vecchia, null, 1), 'application/json')) : null));
-    if (nota) avviso(es, [el('p', { textContent: 'Manca un ultimo passaggio, perché nella tua casa le risorse si scrivono a mano. Aggiungi queste righe sotto "lovelace: resources:" in configuration.yaml e riavvia:' }), el('code', { className: 'bl', textContent: `- url: ${RISORSA}   type: module` })]);
+    if (nota) avviso(es, [el('p', { textContent: 'Manca un ultimo passaggio, perché nella tua casa le risorse si scrivono a mano. Aggiungi queste righe sotto "lovelace: resources:" in configuration.yaml e riavvia:' }), ...[RISORSA, RISORSA_ENERGIA].map(u => el('code', { className: 'bl', textContent: `- url: ${u}   type: module` }))]);
   } catch (e) { console.error(e); avviso(es, `Home Assistant non ha accettato la richiesta: ${e.message}. Riprova, oppure usa il codice qui sotto.`); mostraCodice(es, c); }
   $('crea').disabled = false;
 }
 function mostraCodice(dove, c) {
   const testo = JSON.stringify(c, null, 1), t = el('textarea', { readOnly: true, value: testo, ariaLabel: 'Codice della plancia' });
-  avviso(dove, [el('b', { textContent: 'Il codice è pronto. Come usarlo:' }), el('ol', {}, ...['Copia il codice.', 'In Home Assistant apri Impostazioni > Plance > Aggiungi plancia > Nuova plancia da zero. Come indirizzo scrivi plancia-casa.', 'Apri la plancia nuova, premi la matita, poi i tre puntini > Editor di configurazione testuale.', 'Cancella tutto, incolla e salva.', `In Impostazioni > Plance, tre puntini > Risorse, aggiungi ${RISORSA} come "Modulo JavaScript" (salta questo passo se hai già button-card).`].map(x => el('li', { textContent: x }))), t,
+  avviso(dove, [el('b', { textContent: 'Il codice è pronto. Come usarlo:' }), el('ol', {}, ...['Copia il codice.', 'In Home Assistant apri Impostazioni > Plance > Aggiungi plancia > Nuova plancia da zero. Come indirizzo scrivi plancia-casa.', 'Apri la plancia nuova, premi la matita, poi i tre puntini > Editor di configurazione testuale.', 'Cancella tutto, incolla e salva.', `In Impostazioni > Plance, tre puntini > Risorse, aggiungi ${RISORSA} come "Modulo JavaScript" (salta questo passo se hai già button-card).`, `Nello stesso punto aggiungi anche ${RISORSA_ENERGIA}, sempre come "Modulo JavaScript".`].map(x => el('li', { textContent: x }))), t,
     el('div', { className: 'riga' }, bottone('Copia il codice', async ev => { await copia(t); ev.target.textContent = 'Copiato'; }), bottone('Scarica il file', () => scaricaFile('plancia.json', testo, 'application/json')))], true);
 }
 async function copia(t) { t.focus(); t.select(); try { await navigator.clipboard.writeText(t.value); } catch { document.execCommand('copy'); } }
